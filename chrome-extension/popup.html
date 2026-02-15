@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevLingua AI</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<div class="popup-container">
+    <div class="header">
+        <h2>🧠 DevLingua AI</h2>
+        <p class="subtitle">Your Personal Developer Assistant</p>
+    </div>
+
+    <div class="content">
+        <textarea 
+            id="inputText" 
+            placeholder="Paste text, code, or error message here...&#10;Or select text on the page and click 'Explain Selected Text'"
+        ></textarea>
+        
+        <label class="checkbox-container">
+            <input type="checkbox" id="isError">
+            <span>This is an error/bug</span>
+        </label>
+
+        <button id="analyzeBtn" class="primary-btn">
+            🚀 Analyze Text
+        </button>
+        
+        <div class="divider">OR</div>
+        
+        <button id="explainSelectedBtn" class="secondary-btn">
+            📘 Explain Selected Text
+        </button>
+
+        <div id="loader" class="loader" style="display:none;">
+            <div class="spinner"></div>
+            <p>AI is thinking...</p>
+        </div>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <div class="footer">
+        <p>💡 Tip: Right-click selected text for quick access</p>
+        <p>⌨️ Shortcut: Ctrl+Shift+E</p>
+    </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

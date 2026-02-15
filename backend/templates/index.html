@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevLingua AI - Your Personal Developer Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🧠 DevLingua AI</h1>
+        <p class="subtitle">Your Personal Offline AI Learning Assistant</p>
+    </div>
+
+    <div class="input-section">
+        <textarea 
+            id="inputText" 
+            placeholder="Paste documentation, code, or error messages here...&#10;&#10;Example:&#10;- What is async/await in JavaScript?&#10;- Explain this error: TypeError: Cannot read property 'map' of undefined&#10;- What does 'use strict' do?&#10;&#10;💡 Tip: Press Enter to analyze, Shift+Enter for new line"
+        ></textarea>
+        
+        <div class="button-row">
+            <label class="checkbox-label">
+                <input type="checkbox" id="isError">
+                This is an error/bug
+            </label>
+            <button onclick="sendData()" id="analyzeBtn">
+                🚀 Analyze with AI
+            </button>
+        </div>
+    </div>
+
+    <div id="loader" style="display:none;">
+        <div class="loader-animation"></div>
+        <p>AI is thinking... 🧠</p>
+    </div>
+
+    <div id="responseBox" class="response-box"></div>
+</div>
+
+<script>
+async function sendData() {
+    const text = document.getElementById("inputText").value.trim();
+    const isError = document.getElementById("isError").checked;
+    const loader = document.getElementById("loader");
+    const responseBox = document.getElementById("responseBox");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+    if (!text) {
+        responseBox.innerHTML = '<div class="error">⚠️ Please enter some text to analyze!</div>';
+        return;
+    }
+
+    responseBox.innerHTML = "";
+    loader.style.display = "block";
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = "⏳ Processing...";
+
+    try {
+        const response = await fetch("/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ 
+                text: text,
+                is_error: isError 
+            })
+        });
+
+        const data = await response.json();
+        
+        loader.style.display = "none";
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "🚀 Analyze with AI";
+
+        if (data.status === "error") {
+            responseBox.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+            return;
+        }
+
+        // Format and display the response
+        displayResponse(data.output);
+
+    } catch (error) {
+        loader.style.display = "none";
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "🚀 Analyze with AI";
+        responseBox.innerHTML = `<div class="error">❌ Connection Error: ${error.message}</div>`;
+    }
+}
+
+function displayResponse(output) {
+    const responseBox = document.getElementById("responseBox");
+    
+    // Convert markdown-style formatting to HTML
+    let formatted = output
+        .replace(/📘 English Line:/g, '<div class="section-title">📘 English Line</div>')
+        .replace(/🗣 Hinglish Explanation:/g, '<div class="section-title">🗣 Hinglish Explanation</div>')
+        .replace(/📚 Vocabulary Breakdown:/g, '<div class="section-title">📚 Vocabulary Breakdown</div>')
+        .replace(/🧠 Simple Meaning:/g, '<div class="section-title">🧠 Simple Meaning</div>')
+        .replace(/💻 Developer Insight:/g, '<div class="section-title">💻 Developer Insight</div>')
+        .replace(/💡 Code Example \/ Fix:/g, '<div class="section-title">💡 Code Example / Fix</div>')
+        .replace(/\n-{10,}/g, '<hr>')
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n/g, '<br>');
+    
+    responseBox.innerHTML = `<div class="response-content">${formatted}</div>`;
+}
+
+// Enter key support (Enter to submit, Shift+Enter for new line)
+document.getElementById("inputText").addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendData();
+    }
+    // Shift+Enter will naturally add new line (default behavior)
+});
+</script>
+
+</body>
+</html>
